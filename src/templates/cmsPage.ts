@@ -19,7 +19,6 @@ export function renderCmsHtml(): string {
     clientUrl: config.clientUrl,
     avatarImagerUrl: config.avatarImagerUrl,
     badgeImageUrl: config.badgeImageUrl,
-    furniIconUrl: config.furniIconUrl,
     minStaffRank: config.minStaffRank,
     daily: config.daily,
   });
@@ -30,7 +29,7 @@ export function renderCmsHtml(): string {
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>${safeName} Hotel — Classic Habbo Retro</title>
-<meta name="description" content="${safeDesc} — Check in to build rooms, trade rare furni, join groups, climb highscores, and collect event badges." />
+<meta name="description" content="${safeDesc} — Check in to build rooms, join groups, chat on the forum, and collect event badges." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -202,16 +201,6 @@ export function renderCmsHtml(): string {
   .habbo-nav-tab:hover { background: linear-gradient(180deg, #eef7fd 0%, #d4e7f7 100%); }
   .habbo-nav-tab.active { background: #ffffff; color: #102130; padding-bottom: 12px; position: relative; z-index: 3; }
 
-  /* Live Hotel Ticker */
-  .ticker-band { background: #172a3a; border-bottom: 2px solid #0e1923; color: #dcebf7; }
-  .ticker-inner { max-width: 1120px; margin: 0 auto; padding: 7px 20px; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 12px; }
-  .ticker-chip {
-    display: inline-flex; align-items: center; gap: 5px;
-    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(164, 208, 244, 0.25);
-    border-radius: 4px; padding: 2px 8px; color: #f1f7fc; white-space: nowrap;
-  }
-  .ticker-chip b { color: #ffe266; }
-
   /* Main Layout */
   main.wrap { max-width: 1120px; width: 100%; margin: 0 auto; padding: 18px 20px 44px; flex: 1; }
   .hero { display: grid; grid-template-columns: 1.42fr 1fr; gap: 18px; margin-bottom: 18px; align-items: stretch; }
@@ -366,6 +355,58 @@ export function renderCmsHtml(): string {
 
   .subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
 
+  /* Community sub-navigation */
+  .comm-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .comm-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .comm-nav .hbtn { padding: 9px 16px; }
+  .comm-search { display: flex; gap: 6px; min-width: 260px; }
+  .comm-search input { margin: 0; }
+  .people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .person-card {
+    display: flex; align-items: center; gap: 10px; background: #f8fbfe; border: 2px solid #9cbcd6;
+    border-radius: 6px; padding: 8px 10px; min-width: 0;
+  }
+  .person-card:hover { border-color: #2c78b8; }
+  .person-card .avatar-frame { width: 52px; height: 64px; }
+  .person-card .who { min-width: 0; flex: 1; }
+  .person-card .muted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rank-group { margin-bottom: 16px; }
+  .rank-group:last-child { margin-bottom: 0; }
+  .rank-title {
+    display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: #102130;
+    border-bottom: 2px solid #e1ebf3; padding-bottom: 6px; margin-bottom: 10px;
+  }
+
+  /* Forum */
+  .forum-crumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; margin-bottom: 12px; }
+  .forum-crumbs button { background: none; border: none; padding: 0; color: #1f5c94; font-weight: 700; cursor: pointer; font-family: inherit; font-size: inherit; }
+  .forum-crumbs button:hover { text-decoration: underline; }
+  .forum-board, .forum-thread-row {
+    display: grid; grid-template-columns: 44px 1fr 90px 190px; gap: 12px; align-items: center;
+    padding: 10px 8px; border-bottom: 1px solid #e1ebf3; cursor: pointer;
+  }
+  .forum-board:nth-child(even), .forum-thread-row:nth-child(even) { background: #f8fbfd; }
+  .forum-board:hover, .forum-thread-row:hover { background: #eef6fd; }
+  .forum-icon {
+    width: 40px; height: 40px; border-radius: 6px; border: 2px solid #1c3144; display: flex;
+    align-items: center; justify-content: center; background: linear-gradient(180deg, #ffffff 0%, #d8ecfa 100%);
+  }
+  .forum-count { text-align: center; font-size: 12px; color: var(--muted); }
+  .forum-count b { display: block; font-size: 15px; color: #1c5a8e; }
+  .forum-last { font-size: 11.5px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .forum-post { display: grid; grid-template-columns: 120px 1fr; border: 2px solid #c9dce9; border-radius: 6px; margin-bottom: 10px; overflow: hidden; }
+  .forum-post-author { background: #f3f8fc; border-right: 2px solid #c9dce9; padding: 10px; text-align: center; font-size: 12px; }
+  .forum-post-author img { width: 64px; height: 110px; object-fit: contain; image-rendering: pixelated; display: block; margin: 0 auto 4px; }
+  .forum-post-body { padding: 10px 12px; font-size: 13px; line-height: 1.55; white-space: pre-line; word-break: break-word; }
+  .forum-post-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); border-bottom: 1px solid #e1ebf3; padding-bottom: 6px; margin-bottom: 8px; white-space: normal; }
+  .forum-post.op { border-color: #2c78b8; }
+
+  /* Small subtle Habbo Way link */
+  .rules-link { font-size: 11.5px; font-weight: 700; color: #1f5c94; cursor: pointer; background: none; border: none; padding: 0; font-family: inherit; }
+  .rules-link:hover { text-decoration: underline; }
+  .rules-list { margin: 0; padding-left: 20px; line-height: 1.6; font-size: 13px; }
+  .rules-list li { margin-bottom: 8px; }
+
   /* Toast Banner */
   .toast {
     display: none; align-items: center; justify-content: space-between; gap: 12px;
@@ -391,12 +432,17 @@ export function renderCmsHtml(): string {
     .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
     .promo-switcher { grid-template-columns: 1fr 1fr; }
+    .forum-board, .forum-thread-row { grid-template-columns: 44px 1fr 80px; }
+    .forum-last { display: none; }
   }
   @media (max-width: 820px) {
     .hero, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
     .promo-art { display: none; }
     h1.habbo-wordmark { font-size: 27px; }
     .header-search input { width: 120px; }
+    .forum-post { grid-template-columns: 1fr; }
+    .forum-post-author { border-right: none; border-bottom: 2px solid #c9dce9; display: flex; align-items: center; gap: 8px; text-align: left; }
+    .forum-post-author img { width: 34px; height: 34px; margin: 0; }
   }
 </style>
 </head>
@@ -453,20 +499,13 @@ export function renderCmsHtml(): string {
     <nav class="habbo-tabs" aria-label="Hotel Navigation">
       <button class="habbo-nav-tab active" id="nav-tab-home" onclick="showTab('home')">Home</button>
       <button class="habbo-nav-tab" id="nav-tab-community" onclick="showTab('community')">Community</button>
-      <button class="habbo-nav-tab" id="nav-tab-rares" onclick="showTab('rares')">Rare Values</button>
-      <button class="habbo-nav-tab" id="nav-tab-highscores" onclick="showTab('highscores')">Highscores</button>
-      <button class="habbo-nav-tab" id="nav-tab-events" onclick="showTab('events')">Events &amp; Rules</button>
+      <button class="habbo-nav-tab" id="nav-tab-forum" onclick="showTab('forum')">Forum</button>
+      <button class="habbo-nav-tab" id="nav-tab-events" onclick="showTab('events')">Events</button>
       <button class="habbo-nav-tab" id="btn-account-tab" style="display:none;" onclick="showTab('account')">Account</button>
       <button class="habbo-nav-tab" id="btn-staff-tab" style="display:none;" onclick="showTab('staff')">Staff HK</button>
     </nav>
   </div>
 </header>
-
-<div class="ticker-band">
-  <div class="ticker-inner" id="hotel-ticker">
-    <span class="ticker-chip">Loading ${safeName} live hotel ticker...</span>
-  </div>
-</div>
 
 <main class="wrap">
   <div id="toast" class="toast" role="status" aria-live="polite">
@@ -488,7 +527,7 @@ export function renderCmsHtml(): string {
               <div>
                 <span class="habbo-pill pill-gold" id="promo-tag">HOTEL NEWS</span>
                 <h2 id="promo-title" style="margin-top:8px;">Welcome to ${safeName} Hotel!</h2>
-                <p id="promo-desc" style="margin-top:6px;">${safeDesc}. Build custom rooms, collect rare furni, earn achievement badges, and hang out with friends.</p>
+                <p id="promo-desc" style="margin-top:6px;">${safeDesc}. Build custom rooms, earn achievement badges, join the forum, and hang out with friends.</p>
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <button class="hbtn hbtn-light hbtn-sm" onclick="openCurrentNewsModal()">Read Full Article</button>
@@ -501,12 +540,6 @@ export function renderCmsHtml(): string {
 
           <div class="promo-switcher" id="promo-switcher"></div>
 
-          <div class="stats-grid">
-            <div class="stat-box"><div class="lbl">Habbos</div><div class="val" id="stat-users">0</div></div>
-            <div class="stat-box"><div class="lbl">Rooms</div><div class="val" id="stat-rooms">0</div></div>
-            <div class="stat-box"><div class="lbl">Rare Values</div><div class="val" id="stat-rares">0</div></div>
-            <div class="stat-box"><div class="lbl">Photos</div><div class="val green" id="stat-photos">0</div></div>
-          </div>
         </div>
       </div>
 
@@ -535,7 +568,7 @@ export function renderCmsHtml(): string {
             <button class="hbtn hbtn-green" style="width:100%;padding:11px;font-size:14px;" id="auth-submit" onclick="submitAuth()">Sign In &amp; Play</button>
             <div class="perks-strip">
               <div class="perk-mini">Free Credits</div>
-              <div class="perk-mini">Rare Drops</div>
+              <div class="perk-mini">Hotel Forum</div>
               <div class="perk-mini">Daily Rewards</div>
             </div>
           </div>
@@ -593,6 +626,7 @@ export function renderCmsHtml(): string {
             <div class="guide-tile"><b>3. Daily Streaks</b>Claim Credits &amp; Duckets every day — reach Day 7 for bonus Diamonds!</div>
             <div class="guide-tile"><b>4. Earn Respects</b>Respect friends daily and unlock classic Achievement badges in-game.</div>
           </div>
+          <div style="margin-top:10px;text-align:right;"><button type="button" class="rules-link" onclick="openRulesModal()">Read The Habbo Way &rsaquo;</button></div>
         </div>
       </div>
     </div>
@@ -600,11 +634,11 @@ export function renderCmsHtml(): string {
     <div class="grid-2">
       <div class="habbo-box">
         <div class="habbo-box-head head-orange">
-          <span>Trending Rare Values</span>
-          <button class="hbtn hbtn-light hbtn-sm" onclick="showTab('rares')">Full Value Guide</button>
+          <span>Latest Forum Discussions</span>
+          <button class="hbtn hbtn-light hbtn-sm" onclick="showTab('forum')">Open Forum</button>
         </div>
         <div class="habbo-box-body">
-          <div id="home-rares"><div class="muted">Loading rare values...</div></div>
+          <div id="home-forum"><div class="muted">Loading forum threads...</div></div>
         </div>
       </div>
 
@@ -620,148 +654,108 @@ export function renderCmsHtml(): string {
     </div>
   </section>
 
-  <!-- TAB 2: COMMUNITY -->
+  <!-- TAB 2: COMMUNITY (Hub / Staff / Online / Forum) -->
   <section id="view-community" style="display:none;">
     <div class="habbo-box" style="margin-bottom:18px;">
       <div class="habbo-box-head head-blue">
-        <span>Habbo Finder &amp; Community Hub</span>
+        <span>Community</span>
+        <span style="font-size:11px;opacity:0.9;">Meet the hotel</span>
       </div>
       <div class="habbo-box-body">
-        <form style="display:flex;gap:8px;max-width:460px;" onsubmit="event.preventDefault(); searchHabboFromCommunity();">
-          <input id="community-search" placeholder="Enter exact Habbo name..." style="margin:0;" maxlength="24" />
-          <button class="hbtn hbtn-green" type="submit">View Habbo Home</button>
-        </form>
+        <div class="comm-bar">
+          <div class="comm-nav" role="tablist" aria-label="Community pages">
+            <button class="hbtn hbtn-blue" id="comm-btn-hub" onclick="showCommunityPane('hub')">Community Hub</button>
+            <button class="hbtn hbtn-light" id="comm-btn-staff" onclick="showCommunityPane('staff')">Staff Team</button>
+            <button class="hbtn hbtn-light" id="comm-btn-online" onclick="showCommunityPane('online')">Online Habbos <span class="habbo-pill pill-green" id="comm-online-count" style="margin-left:2px;">0</span></button>
+            <button class="hbtn hbtn-light" id="comm-btn-forum" onclick="showCommunityPane('forum')">Forum</button>
+          </div>
+          <form class="comm-search" onsubmit="event.preventDefault(); searchHabboFromCommunity();">
+            <input id="community-search" placeholder="Search Habbo profiles..." maxlength="24" aria-label="Search Habbo profiles" />
+            <button class="hbtn hbtn-green" type="submit">Search</button>
+          </form>
+        </div>
       </div>
     </div>
 
-    <div class="grid-2">
-      <div class="habbo-box">
-        <div class="habbo-box-head head-green"><span>Online Habbos Now</span></div>
-        <div class="habbo-box-body"><div id="community-online"><div class="muted">Loading...</div></div></div>
+    <!-- Hub -->
+    <div id="comm-pane-hub">
+      <div class="grid-2">
+        <div class="habbo-box">
+          <div class="habbo-box-head head-orange"><span>Popular Hotel Groups &amp; Guilds</span></div>
+          <div class="habbo-box-body"><div id="community-groups"><div class="muted">Loading groups...</div></div></div>
+        </div>
+        <div class="habbo-box">
+          <div class="habbo-box-head head-blue"><span>Newest Habbos</span></div>
+          <div class="habbo-box-body"><div id="community-recent"><div class="muted">Loading...</div></div></div>
+        </div>
       </div>
-
       <div class="habbo-box">
-        <div class="habbo-box-head head-red"><span>Hotel Staff Team</span></div>
+        <div class="habbo-box-head head-slate"><span>In-Game Camera Photos</span></div>
+        <div class="habbo-box-body">
+          <div class="grid-4" id="community-photos"><div class="muted">Loading camera photos...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Staff page -->
+    <div id="comm-pane-staff" style="display:none;">
+      <div class="habbo-box">
+        <div class="habbo-box-head head-red">
+          <span>Hotel Staff Team</span>
+          <span style="font-size:11px;opacity:0.9;">Staff will never ask for your password</span>
+        </div>
         <div class="habbo-box-body"><div id="community-staff"><div class="muted">Loading staff...</div></div></div>
       </div>
     </div>
 
-    <div class="grid-2">
+    <!-- Online players page -->
+    <div id="comm-pane-online" style="display:none;">
       <div class="habbo-box">
-        <div class="habbo-box-head head-orange"><span>Popular Hotel Groups &amp; Guilds</span></div>
-        <div class="habbo-box-body"><div id="community-groups"><div class="muted">Loading groups...</div></div></div>
+        <div class="habbo-box-head head-green">
+          <span>Habbos Online Now</span>
+          <button class="hbtn hbtn-light hbtn-sm" onclick="loadCommunityTab()">Refresh</button>
+        </div>
+        <div class="habbo-box-body"><div id="community-online"><div class="muted">Loading...</div></div></div>
       </div>
+    </div>
 
+    <!-- Forum -->
+    <div id="comm-pane-forum" style="display:none;">
       <div class="habbo-box">
-        <div class="habbo-box-head head-blue"><span>Newest Registered Habbos</span></div>
-        <div class="habbo-box-body"><div id="community-recent"><div class="muted">Loading...</div></div></div>
-      </div>
-    </div>
-
-    <div class="habbo-box">
-      <div class="habbo-box-head head-slate"><span>In-Game Camera Photos</span></div>
-      <div class="habbo-box-body">
-        <div class="grid-4" id="community-photos"><div class="muted">Loading camera photos...</div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 3: RARE VALUES & VOUCHERS -->
-  <section id="view-rares" style="display:none;">
-    <div class="habbo-box" style="margin-bottom:18px;">
-      <div class="habbo-box-head head-green">
-        <span>Redeem Voucher Code</span>
-        <span style="font-size:11px;opacity:0.9;">Try WELCOME2026</span>
-      </div>
-      <div class="habbo-box-body">
-        <form style="display:flex;gap:8px;max-width:520px;flex-wrap:wrap;" onsubmit="event.preventDefault(); redeemVoucherFromRares();">
-          <input id="rare-voucher-code" placeholder="Enter voucher code..." style="flex:1;margin:0;text-transform:uppercase;" maxlength="40" />
-          <button class="hbtn hbtn-green" type="submit">Redeem Code</button>
-        </form>
-      </div>
-    </div>
-
-    <div class="habbo-box">
-      <div class="habbo-box-head head-orange">
-        <span>Official Rare Values Guide</span>
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-          <button class="hbtn hbtn-light hbtn-sm" id="rf-All" onclick="setRareFilter('All')">All</button>
-          <button class="hbtn hbtn-blue hbtn-sm" id="rf-Super Rares" onclick="setRareFilter('Super Rares')">Super Rares</button>
-          <button class="hbtn hbtn-blue hbtn-sm" id="rf-Rares" onclick="setRareFilter('Rares')">Rares</button>
-          <button class="hbtn hbtn-blue hbtn-sm" id="rf-LTDs" onclick="setRareFilter('LTDs')">LTDs</button>
-          <button class="hbtn hbtn-blue hbtn-sm" id="rf-Furni" onclick="setRareFilter('Furni')">Furni</button>
-          <input id="rare-search" placeholder="Search rare..." style="width:155px;margin:0;padding:4px 8px;font-size:12px;" oninput="renderRaresTab()" />
+        <div class="habbo-box-head head-orange">
+          <span id="forum-head-title">Hotel Forum</span>
+          <span style="display:flex;gap:6px;align-items:center;">
+            <button class="hbtn hbtn-green hbtn-sm" id="forum-new-btn" style="display:none;" onclick="toggleNewThreadForm(true)">+ New Thread</button>
+            <button class="hbtn hbtn-light hbtn-sm" onclick="openRulesModal()">Forum Rules</button>
+          </span>
+        </div>
+        <div class="habbo-box-body">
+          <div class="forum-crumbs" id="forum-crumbs"></div>
+          <div id="forum-new-form" class="entity-card" style="display:none;margin-bottom:12px;">
+            <b>Start a new thread</b>
+            <input id="forum-new-title" maxlength="120" placeholder="Thread title..." />
+            <textarea id="forum-new-body" rows="5" maxlength="5000" placeholder="What would you like to say?"></textarea>
+            <div style="display:flex;gap:8px;">
+              <button class="hbtn hbtn-green" onclick="submitForumThread()">Post Thread</button>
+              <button class="hbtn hbtn-light" onclick="toggleNewThreadForm(false)">Cancel</button>
+            </div>
+          </div>
+          <div id="forum-root"><div class="muted">Loading forum...</div></div>
         </div>
       </div>
-      <div class="habbo-box-body">
-        <div class="grid-3" id="rares-grid"><div class="muted">Loading rare values...</div></div>
-      </div>
     </div>
   </section>
 
-  <!-- TAB 4: HIGHSCORES -->
-  <section id="view-highscores" style="display:none;">
-    <div class="grid-3" style="margin-bottom:18px;">
-      <div class="habbo-box">
-        <div class="habbo-box-head head-orange"><span>Richest Credits</span></div>
-        <div class="habbo-box-body"><div id="lb-credits"></div></div>
-      </div>
-      <div class="habbo-box">
-        <div class="habbo-box-head head-blue"><span>Most Duckets</span></div>
-        <div class="habbo-box-body"><div id="lb-duckets"></div></div>
-      </div>
-      <div class="habbo-box">
-        <div class="habbo-box-head head-green"><span>Most Diamonds</span></div>
-        <div class="habbo-box-body"><div id="lb-diamonds"></div></div>
-      </div>
-    </div>
-
-    <div class="grid-3" style="margin-bottom:18px;">
-      <div class="habbo-box">
-        <div class="habbo-box-head head-red"><span>Most Respected</span></div>
-        <div class="habbo-box-body"><div id="lb-respects"></div></div>
-      </div>
-      <div class="habbo-box">
-        <div class="habbo-box-head head-blue"><span>Achievement Score</span></div>
-        <div class="habbo-box-body"><div id="lb-achievements"></div></div>
-      </div>
-      <div class="habbo-box">
-        <div class="habbo-box-head head-slate"><span>Most Active Online</span></div>
-        <div class="habbo-box-body"><div id="lb-onlinetime"></div></div>
-      </div>
-    </div>
-
-    <div class="habbo-box">
-      <div class="habbo-box-head head-green"><span>Top Rated Hotel Rooms</span></div>
-      <div class="habbo-box-body"><div class="grid-2" id="lb-rooms"></div></div>
-    </div>
-  </section>
-
-  <!-- TAB 5: EVENTS & THE HABBO WAY -->
+  <!-- TAB 3: EVENTS -->
   <section id="view-events" style="display:none;">
-    <div class="habbo-box" style="margin-bottom:18px;">
+    <div class="habbo-box">
       <div class="habbo-box-head head-orange">
         <span>Upcoming Hotel Events &amp; Games</span>
         <span style="font-size:11px;opacity:0.9;">Hosted by Staff</span>
       </div>
       <div class="habbo-box-body">
-        <div class="grid-2" id="events-grid"><div class="muted">Loading events...</div></div>
-      </div>
-    </div>
-
-    <div class="habbo-box">
-      <div class="habbo-box-head head-blue">
-        <span>The Habbo Way — Hotel Rules &amp; Safety</span>
-      </div>
-      <div class="habbo-box-body">
-        <div class="grid-3">
-          <div class="entity-card"><b>Protect Your Account</b>Never share your password, email, or SSO ticket with anyone — staff will never ask for them.</div>
-          <div class="entity-card"><b>No Scamming or Fraud</b>Trust-trades and betting scams are bannable. Always use the official in-game trade window.</div>
-          <div class="entity-card"><b>Respect Every Habbo</b>Keep hotel chat welcoming. Harassment, hate speech, and doxxing result in instant bans.</div>
-          <div class="entity-card"><b>No Scripting or Exploits</b>Report bugs to Staff instead of abusing them. Third-party packet tools are prohibited.</div>
-          <div class="entity-card"><b>Keep Rooms Friendly</b>Follow room ratings and keep public lounges fun and fair for all guests.</div>
-          <div class="entity-card"><b>Play Fair in Events</b>Follow event host instructions and don't block teleporters or freeze lines during games.</div>
-        </div>
+        <div class="grid-2" id="events-grid" style="margin-bottom:10px;"><div class="muted">Loading events...</div></div>
+        <div style="text-align:right;"><button type="button" class="rules-link" onclick="openRulesModal()">Play fair &mdash; read The Habbo Way &rsaquo;</button></div>
       </div>
     </div>
   </section>
@@ -857,7 +851,7 @@ export function renderCmsHtml(): string {
           <button class="hbtn hbtn-sm hbtn-blue" id="hk-st-news" onclick="showHkSubtab('news')">News &amp; Events</button>
           <button class="hbtn hbtn-sm hbtn-light" id="hk-st-mod" onclick="showHkSubtab('mod')">Moderation</button>
           <button class="hbtn hbtn-sm hbtn-light" id="hk-st-users" onclick="showHkSubtab('users')">Users &amp; Badges</button>
-          <button class="hbtn hbtn-sm hbtn-light" id="hk-st-rares" onclick="showHkSubtab('rares')">Rares &amp; Vouchers</button>
+          <button class="hbtn hbtn-sm hbtn-light" id="hk-st-forum" onclick="showHkSubtab('forum')">Forum &amp; Vouchers</button>
         </div>
 
         <div id="hk-pane-news">
@@ -869,7 +863,7 @@ export function renderCmsHtml(): string {
               <textarea id="hk-news-story" rows="3" placeholder="Full article text..."></textarea>
               <select id="hk-news-color">
                 <option value="#2f78b7">Classic Habbo Blue (#2f78b7)</option>
-                <option value="#d97706">Rare Gold (#d97706)</option>
+                <option value="#d97706">Sunset Gold (#d97706)</option>
                 <option value="#008c45">Emerald Event Green (#008c45)</option>
                 <option value="#b91c1c">Urgent Alert Red (#b91c1c)</option>
               </select>
@@ -945,31 +939,12 @@ export function renderCmsHtml(): string {
           </div>
         </div>
 
-        <div id="hk-pane-rares" style="display:none;">
+        <div id="hk-pane-forum" style="display:none;">
           <div class="grid-2" style="margin-bottom:0;">
             <div class="entity-card">
-              <b>Add Rare Value</b>
-              <input id="hk-rare-name" placeholder="Rare Name (e.g. Purple Dragon Lamp)" />
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <select id="hk-rare-cat">
-                  <option value="Super Rares">Super Rares</option>
-                  <option value="Rares">Rares</option>
-                  <option value="LTDs">LTDs</option>
-                  <option value="Clothing">Clothing</option>
-                  <option value="Furni">Furni</option>
-                </select>
-                <select id="hk-rare-trend">
-                  <option value="up">Trend: Rising</option>
-                  <option value="stable">Trend: Stable</option>
-                  <option value="down">Trend: Dropping</option>
-                </select>
-                <input id="hk-rare-credits" type="number" placeholder="Credits value" />
-                <input id="hk-rare-diamonds" type="number" placeholder="Diamonds value" />
-                <input id="hk-rare-item" placeholder="item_name (e.g. throne)" />
-                <input id="hk-rare-circ" type="number" placeholder="Circulation count" />
-              </div>
-              <button class="hbtn hbtn-orange" onclick="hkCreateRare()">Save Rare Value</button>
-              <div id="hk-rares-list" style="max-height:170px;overflow-y:auto;"></div>
+              <b>Forum Moderation</b>
+              <div class="muted">Pin, lock or delete threads. Open a thread on the Forum to delete single replies.</div>
+              <div id="hk-forum-list" style="max-height:320px;overflow-y:auto;"></div>
             </div>
 
             <div class="entity-card">
@@ -1014,14 +989,36 @@ export function renderCmsHtml(): string {
   </div>
 </div>
 
+<!-- Modal: The Habbo Way -->
+<div class="modal-backdrop" id="modal-rules" onclick="if(event.target===this) closeModals();">
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-rules-title">
+    <div class="habbo-box-head head-blue">
+      <span id="modal-rules-title">The Habbo Way</span>
+      <button type="button" class="hbtn hbtn-light hbtn-sm" onclick="closeModals()">Close &times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="muted" style="margin-top:0;">Follow these simple rules in the hotel, on the forum and at events.</p>
+      <ol class="rules-list">
+        <li><b>Protect your account.</b> Never share your password, email or SSO ticket &mdash; staff will never ask for them.</li>
+        <li><b>No scamming.</b> Trust-trades and betting scams are bannable. Always use the in-game trade window.</li>
+        <li><b>Respect every Habbo.</b> No harassment, hate speech, sexual content or sharing personal info.</li>
+        <li><b>No scripting or exploits.</b> Report bugs to staff instead of abusing them.</li>
+        <li><b>Keep the forum friendly.</b> No spam, bumping or advertising other hotels.</li>
+        <li><b>Play fair in events.</b> Follow host instructions and don&#39;t block games.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
 <footer class="site-foot">
   <div class="foot-inner">
     <span><b>${safeName} Hotel</b> &middot; Classic Habbo Retro CMS for Arcturus Morningstar</span>
     <div style="display:flex;gap:14px;flex-wrap:wrap;">
-      <a href="#" style="color:#ffe266;" onclick="event.preventDefault();showTab('community');">Community</a>
-      <a href="#" style="color:#ffe266;" onclick="event.preventDefault();showTab('rares');">Rare Values</a>
-      <a href="#" style="color:#ffe266;" onclick="event.preventDefault();showTab('highscores');">Highscores</a>
-      <a href="#" style="color:#ffe266;" onclick="event.preventDefault();showTab('events');">The Habbo Way</a>
+      <a href="#" style="color:#ffe266;" onclick="event.preventDefault();showTab('community','staff');">Staff</a>
+      <a href="#" style="color:#ffe266;" onclick="event.preventDefault();showTab('community','online');">Online Habbos</a>
+      <a href="#" style="color:#ffe266;" onclick="event.preventDefault();showTab('forum');">Forum</a>
+      <a href="#" style="color:#ffe266;" onclick="event.preventDefault();showTab('events');">Events</a>
+      <a href="#" style="color:#adc5d8;font-weight:500;font-size:11px;" onclick="event.preventDefault();openRulesModal();">The Habbo Way</a>
     </div>
   </div>
 </footer>
@@ -1053,13 +1050,6 @@ const DEFAULT_AVATAR_SVG = 'data:image/svg+xml,' + encodeURIComponent(
   '<rect x="34" y="62" width="10" height="12" fill="#32465a" stroke="#1c3144" stroke-width="2"/>' +
   '</svg>'
 );
-const DEFAULT_RARE_SVG = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">' +
-  '<rect width="48" height="48" fill="#e8f3fb"/>' +
-  '<path d="M12 14h24l6 10-18 16L6 24z" fill="#38bdf8" stroke="#1c3144" stroke-width="2.5"/>' +
-  '<path d="M12 14l12 10 12-10M24 24v16" stroke="#1c3144" stroke-width="2" fill="none"/>' +
-  '</svg>'
-);
 const DEFAULT_BADGE_SVG = 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">' +
   '<polygon points="12,2 15,8 22,9 17,14 18,21 12,18 6,21 7,14 2,9 9,8" fill="#fbbf24" stroke="#78350f" stroke-width="1.8"/>' +
@@ -1068,15 +1058,14 @@ const DEFAULT_BADGE_SVG = 'data:image/svg+xml,' + encodeURIComponent(
 
 let bootstrapData = null;
 let communityData = null;
-let raresList = [];
 let eventsList = [];
-let highscoresData = null;
 let hkData = null;
 let currentUser = null;
 let selectedLook = STARTER_LOOKS.M[0];
 let authMode = 'login';
 let activeTab = 'home';
-let rareFilter = 'All';
+let communityPane = 'hub';
+let forumState = { view: 'boards', categoryId: 0, threadId: 0, category: null, thread: null };
 let promoIndex = 0;
 let currentNewsId = 0;
 let toastTimer = null;
@@ -1101,23 +1090,10 @@ function badgeUrl(code) {
   return base + '/' + encodeURIComponent(String(code || '')) + '.gif';
 }
 
-function furniIconUrl(itemName, customImg) {
-  if (customImg) return customImg;
-  if (!itemName) return DEFAULT_RARE_SVG;
-  const base = (bootstrapData && bootstrapData.hotel && bootstrapData.hotel.furniIconUrl) || BOOT_CFG.furniIconUrl;
-  return base + '/' + encodeURIComponent(String(itemName)) + '_icon.png';
-}
-
 function imgFallback(el) {
   if (el.dataset.fb) return;
   el.dataset.fb = '1';
   el.src = DEFAULT_AVATAR_SVG;
-}
-
-function rareFallback(el) {
-  if (el.dataset.fb) return;
-  el.dataset.fb = '1';
-  el.src = DEFAULT_RARE_SVG;
 }
 
 function badgeFallback(el) {
@@ -1157,6 +1133,22 @@ function toast(msg, level) {
 function closeModals() {
   document.getElementById('modal-news').classList.remove('open');
   document.getElementById('modal-profile').classList.remove('open');
+  document.getElementById('modal-rules').classList.remove('open');
+}
+
+function openRulesModal() {
+  document.getElementById('modal-rules').classList.add('open');
+}
+
+function isStaffUser() {
+  const minRank = (bootstrapData && bootstrapData.hotel && bootstrapData.hotel.minStaffRank) || BOOT_CFG.minStaffRank || 5;
+  return !!(currentUser && Number(currentUser.rank || 1) >= minRank);
+}
+
+function fmtDate(v) {
+  if (!v) return '';
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? '' : d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
 document.addEventListener('keydown', (e) => {
@@ -1182,7 +1174,7 @@ function pickStarterLook(idx) {
 
 function renderPromoArt(color, title) {
   const t = String(title || '').toLowerCase();
-  if (t.indexOf('rare') !== -1 || t.indexOf('voucher') !== -1 || color === '#d97706') {
+  if (t.indexOf('forum') !== -1 || t.indexOf('voucher') !== -1 || color === '#d97706') {
     return '<svg width="168" height="132" viewBox="0 0 168 132">' +
       '<rect x="34" y="28" width="100" height="84" rx="8" fill="#b91c1c" stroke="#111c26" stroke-width="3"/>' +
       '<rect x="44" y="40" width="80" height="44" rx="4" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/>' +
@@ -1302,37 +1294,12 @@ async function postNewsComment() {
   await Promise.all([loadNewsComments(currentNewsId), loadBootstrap()]);
 }
 
-function renderHotelTicker() {
-  const d = bootstrapData || {};
-  const st = d.stats || {};
-  const parts = [
-    '<span class="ticker-chip">Online: <b>' + Number(d.onlineCount || 0) + '</b></span>',
-    '<span class="ticker-chip">Registered Habbos: <b>' + Number(st.totalUsers || 0).toLocaleString() + '</b></span>',
-    '<span class="ticker-chip">Rooms: <b>' + Number(st.totalRooms || 0).toLocaleString() + '</b></span>',
-  ];
-  const rares = d.trendingRares || [];
-  for (let i = 0; i < Math.min(3, rares.length); i++) {
-    const r = rares[i];
-    parts.push('<span class="ticker-chip">' + esc(r.name) + ': <b>' + Number(r.credits_value || 0).toLocaleString() + 'c</b></span>');
-  }
-  const ev = (d.upcomingEvents || [])[0];
-  if (ev) {
-    parts.push('<span class="ticker-chip">Next Event: <b>' + esc(ev.title) + '</b> (' + esc(ev.starts_at) + ')</span>');
-  }
-  document.getElementById('hotel-ticker').innerHTML = parts.join('');
-}
-
 function renderHome() {
   const d = bootstrapData || {};
-  const st = d.stats || {};
   document.getElementById('stat-online').textContent = d.onlineCount || 0;
-  document.getElementById('stat-users').textContent = Number(st.totalUsers || 0).toLocaleString();
-  document.getElementById('stat-rooms').textContent = Number(st.totalRooms || 0).toLocaleString();
-  document.getElementById('stat-rares').textContent = Number(st.totalRares || 0).toLocaleString();
-  document.getElementById('stat-photos').textContent = Number(st.totalPhotos || 0).toLocaleString();
+  document.getElementById('comm-online-count').textContent = d.onlineCount || 0;
 
   renderPromoCarousel();
-  renderHotelTicker();
 
   document.getElementById('home-rooms').innerHTML = (d.popularRooms || []).slice(0, 6).map(r =>
     '<div class="row-item">' +
@@ -1360,18 +1327,18 @@ function renderHome() {
   }
   document.getElementById('home-online').innerHTML = onlineHtml;
 
-  document.getElementById('home-rares').innerHTML = (d.trendingRares || []).slice(0, 5).map(r =>
-    '<div class="row-item">' +
-      '<div style="display:flex;align-items:center;gap:10px;">' +
-        '<div class="furni-icon-box" style="width:42px;height:42px;"><img src="' + esc(furniIconUrl(r.item_name, r.image_url)) + '" alt="" onerror="rareFallback(this)" /></div>' +
-        '<div><b>' + esc(r.name) + '</b><div class="muted">' + esc(r.category) + ' &middot; ' +
-          (r.trend === 'up' ? '<span class="green">&#9650; Rising</span>' : r.trend === 'down' ? '<span style="color:#b91c1c;font-weight:700;">&#9660; Dropping</span>' : '&#8212; Stable') +
-        '</div></div>' +
+  document.getElementById('home-forum').innerHTML = (d.recentThreads || []).slice(0, 6).map(t =>
+    '<div class="row-item" style="cursor:pointer;" onclick="openForumThreadFromHome(' + Number(t.id) + ')">' +
+      '<div style="min-width:0;">' +
+        (t.pinned ? '<span class="habbo-pill pill-gold">Pinned</span> ' : '') +
+        (t.locked ? '<span class="habbo-pill pill-red">Locked</span> ' : '') +
+        '<b>' + esc(t.title) + '</b>' +
+        '<div class="muted">' + esc(t.category_name) + ' &middot; by ' + esc(t.username) +
+          (t.last_reply_by ? ' &middot; last reply ' + esc(t.last_reply_by) : '') + '</div>' +
       '</div>' +
-      '<span class="gold">' + Number(r.credits_value || 0).toLocaleString() + 'c' +
-        (Number(r.diamonds_value || 0) > 0 ? ' + ' + Number(r.diamonds_value) + 'd' : '') + '</span>' +
+      '<span class="habbo-pill">' + Number(t.replies_count || 0) + ' replies</span>' +
     '</div>'
-  ).join('') || '<div class="muted">No rare values tracked yet.</div>';
+  ).join('') || '<div class="muted">No forum threads yet &mdash; start the first discussion!</div>';
 
   document.getElementById('news-list').innerHTML = (d.news || []).slice(0, 6).map((n, i) =>
     '<div class="row-item" style="cursor:pointer;" onclick="openNewsModal(' + i + ')">' +
@@ -1456,6 +1423,7 @@ async function doLogout() {
   ssoRevealed = false;
   await loadBootstrap();
   if (activeTab === 'account' || activeTab === 'staff') void showTab('home');
+  else if (activeTab === 'forum') showCommunityPane('forum', true);
   toast('Signed out.', 'warn');
 }
 
@@ -1496,26 +1464,22 @@ async function redeemVoucher(code) {
   return true;
 }
 
-async function redeemVoucherFromRares() {
-  const el = document.getElementById('rare-voucher-code');
-  if (await redeemVoucher(el.value)) el.value = '';
-}
 async function redeemVoucherFromAccount() {
   const el = document.getElementById('acct-voucher-code');
   if (await redeemVoucher(el.value)) el.value = '';
 }
 
-async function showTab(name) {
+async function showTab(name, pane) {
+  const view = name === 'forum' ? 'community' : name;
   activeTab = name;
-  ['home', 'community', 'rares', 'highscores', 'events', 'account', 'staff'].forEach(t => {
+  ['home', 'community', 'events', 'account', 'staff'].forEach(t => {
     const el = document.getElementById('view-' + t);
-    if (el) el.style.display = t === name ? 'block' : 'none';
+    if (el) el.style.display = t === view ? 'block' : 'none';
   });
   const tabMap = {
     home: 'nav-tab-home',
     community: 'nav-tab-community',
-    rares: 'nav-tab-rares',
-    highscores: 'nav-tab-highscores',
+    forum: 'nav-tab-forum',
     events: 'nav-tab-events',
     account: 'btn-account-tab',
     staff: 'btn-staff-tab',
@@ -1525,12 +1489,43 @@ async function showTab(name) {
     if (el) el.classList.toggle('active', k === name);
   });
 
-  if (name === 'community') void loadCommunityTab();
-  if (name === 'rares') void loadRaresTab();
-  if (name === 'highscores') void loadHighscoresTab();
+  if (name === 'forum') showCommunityPane('forum', true);
+  else if (name === 'community') showCommunityPane(pane || (communityPane === 'forum' ? 'hub' : communityPane), true);
   if (name === 'events') void loadEventsTab();
   if (name === 'account') renderAccountTab();
   if (name === 'staff') void loadHousekeeping();
+}
+
+function showCommunityPane(pane, fromTab) {
+  communityPane = pane;
+  ['hub', 'staff', 'online', 'forum'].forEach(p => {
+    document.getElementById('comm-pane-' + p).style.display = p === pane ? 'block' : 'none';
+    document.getElementById('comm-btn-' + p).className = 'hbtn ' + (p === pane ? 'hbtn-blue' : 'hbtn-light');
+  });
+  if (!fromTab) {
+    activeTab = pane === 'forum' ? 'forum' : 'community';
+    document.getElementById('nav-tab-community').classList.toggle('active', pane !== 'forum');
+    document.getElementById('nav-tab-forum').classList.toggle('active', pane === 'forum');
+  }
+  if (pane === 'forum') {
+    if (forumState.view === 'thread' && forumState.threadId) void openForumThread(forumState.threadId);
+    else if (forumState.view === 'board' && forumState.categoryId) void openForumBoard(forumState.categoryId);
+    else void loadForumBoards();
+  } else {
+    void loadCommunityTab();
+  }
+}
+
+function personCard(u, pill) {
+  return '<div class="person-card">' +
+    '<div class="avatar-frame"><img src="' + avatarUrl(u.look, 'size=m&direction=3&head_direction=3') + '" alt="" onerror="imgFallback(this)" /></div>' +
+    '<div class="who">' +
+      '<div style="display:flex;align-items:center;gap:5px;">' + profileButton(u.username) +
+        ' <span class="' + (u.online ? 'online-dot' : 'offline-dot') + '" title="' + (u.online ? 'Online' : 'Offline') + '"></span></div>' +
+      '<div class="muted" title="' + esc(u.motto || '') + '">' + esc(u.motto || 'No motto') + '</div>' +
+      (pill ? '<div style="margin-top:4px;">' + pill + '</div>' : '') +
+    '</div>' +
+  '</div>';
 }
 
 async function loadCommunityTab() {
@@ -1538,19 +1533,29 @@ async function loadCommunityTab() {
   if (!res.ok) return;
   communityData = await res.json();
 
-  document.getElementById('community-online').innerHTML = (communityData.onlineUsers || []).map(u =>
-    '<div class="row-item"><div style="display:flex;align-items:center;gap:8px;">' +
-      '<img class="avatar-mini" src="' + avatarUrl(u.look, 'headonly=1&size=s') + '" alt="" onerror="imgFallback(this)" />' +
-      '<div>' + profileButton(u.username) + '<div class="muted">' + esc(u.motto || '') + '</div></div>' +
-    '</div><span class="habbo-pill pill-green">Online</span></div>'
-  ).join('') || '<div class="muted">No Habbos currently online.</div>';
+  const onlineList = communityData.onlineUsers || [];
+  document.getElementById('comm-online-count').textContent = onlineList.length;
+  document.getElementById('community-online').innerHTML = onlineList.length
+    ? '<div class="people-grid">' + onlineList.map(u =>
+        personCard(Object.assign({}, u, { online: true }), Number(u.rank || 1) >= ((bootstrapData && bootstrapData.hotel && bootstrapData.hotel.minStaffRank) || BOOT_CFG.minStaffRank || 5) ? '<span class="habbo-pill pill-gold">Staff</span>' : '')
+      ).join('') + '</div>'
+    : '<div class="muted">No Habbos are in the hotel right now &mdash; be the first to check in!</div>';
 
-  document.getElementById('community-staff').innerHTML = (communityData.staff || []).map(s =>
-    '<div class="row-item"><div style="display:flex;align-items:center;gap:8px;">' +
-      '<img class="avatar-mini" src="' + avatarUrl(s.look, 'headonly=1&size=s') + '" alt="" onerror="imgFallback(this)" />' +
-      '<div>' + profileButton(s.username) + ' <span class="' + (s.online ? 'online-dot' : 'offline-dot') + '"></span>' +
-        '<div class="muted">' + esc(s.motto || 'Hotel Staff') + '</div></div>' +
-    '</div><span class="habbo-pill pill-gold">' + esc(s.rank_name) + '</span></div>'
+  const groups = [];
+  const byRank = {};
+  (communityData.staff || []).forEach(s => {
+    const key = String(s.rank);
+    if (!byRank[key]) { byRank[key] = { name: s.rank_name, badge: s.rank_badge, members: [] }; groups.push(byRank[key]); }
+    byRank[key].members.push(s);
+  });
+  document.getElementById('community-staff').innerHTML = groups.map(g =>
+    '<div class="rank-group">' +
+      '<div class="rank-title">' +
+        (g.badge ? '<img src="' + badgeUrl(g.badge) + '" alt="" width="28" height="28" style="image-rendering:pixelated;" onerror="badgeFallback(this)" />' : '') +
+        esc(g.name) + ' <span class="habbo-pill">' + g.members.length + '</span>' +
+      '</div>' +
+      '<div class="people-grid">' + g.members.map(s => personCard(s, '')).join('') + '</div>' +
+    '</div>'
   ).join('') || '<div class="muted">No staff members found.</div>';
 
   document.getElementById('community-groups').innerHTML = (communityData.groups || []).map(g =>
@@ -1574,80 +1579,6 @@ async function loadCommunityTab() {
   ).join('') || '<div class="muted" style="grid-column:1/-1;">No in-game camera photos published yet.</div>';
 }
 
-function setRareFilter(cat) {
-  rareFilter = cat;
-  ['All', 'Super Rares', 'Rares', 'LTDs', 'Furni'].forEach(c => {
-    const el = document.getElementById('rf-' + c);
-    if (el) el.className = 'hbtn hbtn-sm ' + (c === cat ? 'hbtn-light' : 'hbtn-blue');
-  });
-  renderRaresTab();
-}
-
-async function loadRaresTab() {
-  const res = await fetch('/api/rares');
-  if (!res.ok) return;
-  const data = await res.json();
-  raresList = data.rares || [];
-  renderRaresTab();
-}
-
-function renderRaresTab() {
-  const q = (document.getElementById('rare-search').value || '').trim().toLowerCase();
-  const filtered = raresList.filter(r => {
-    if (rareFilter !== 'All' && r.category !== rareFilter) return false;
-    return !q || String(r.name || '').toLowerCase().includes(q) || String(r.item_name || '').toLowerCase().includes(q);
-  });
-  document.getElementById('rares-grid').innerHTML = filtered.map(r =>
-    '<div class="entity-card">' +
-      '<div style="display:flex;gap:10px;align-items:center;">' +
-        '<div class="furni-icon-box"><img src="' + esc(furniIconUrl(r.item_name, r.image_url)) + '" alt="' + esc(r.name) + '" onerror="rareFallback(this)" /></div>' +
-        '<div style="flex:1;min-width:0;">' +
-          '<b style="font-size:14px;">' + esc(r.name) + '</b>' +
-          '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">' +
-            '<span class="habbo-pill">' + esc(r.category) + '</span>' +
-            (r.trend === 'up' ? '<span class="habbo-pill pill-green">&#9650; Rising</span>' :
-             r.trend === 'down' ? '<span class="habbo-pill pill-red">&#9660; Dropping</span>' :
-             '<span class="habbo-pill">&#8212; Stable</span>') +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e1ebf3;padding-top:6px;font-size:12.5px;">' +
-        '<span class="gold">' + Number(r.credits_value || 0).toLocaleString() + ' Credits' +
-          (Number(r.diamonds_value || 0) > 0 ? ' + ' + Number(r.diamonds_value) + ' Diamonds' : '') + '</span>' +
-        '<span class="muted">Seen: ' + Number(r.circulation_count || 0) + '</span>' +
-      '</div>' +
-    '</div>'
-  ).join('') || '<div class="muted">No rare values match your filter.</div>';
-}
-
-function renderLbRows(list, key, labelSuffix) {
-  return (list || []).map((u, i) =>
-    '<div class="row-item"><div style="display:flex;align-items:center;gap:8px;">' +
-      '<img class="avatar-mini" src="' + avatarUrl(u.look, 'headonly=1&size=s') + '" alt="" onerror="imgFallback(this)" />' +
-      '<span>#' + (i + 1) + ' ' + profileButton(u.username) + '</span>' +
-    '</div><span class="gold">' + (key === 'online_time' ? formatHours(u[key]) : Number(u[key] || 0).toLocaleString() + ' ' + labelSuffix) + '</span></div>'
-  ).join('') || '<div class="muted">No records yet.</div>';
-}
-
-async function loadHighscoresTab() {
-  const res = await fetch('/api/highscores');
-  if (!res.ok) return;
-  highscoresData = await res.json();
-  document.getElementById('lb-credits').innerHTML = renderLbRows(highscoresData.credits, 'credits', 'c');
-  document.getElementById('lb-duckets').innerHTML = renderLbRows(highscoresData.duckets, 'duckets', 'px');
-  document.getElementById('lb-diamonds').innerHTML = renderLbRows(highscoresData.diamonds, 'diamonds', 'd');
-  document.getElementById('lb-respects').innerHTML = renderLbRows(highscoresData.respects, 'respects_received', '');
-  document.getElementById('lb-achievements').innerHTML = renderLbRows(highscoresData.achievements, 'achievement_score', 'pts');
-  document.getElementById('lb-onlinetime').innerHTML = renderLbRows(highscoresData.onlineTime, 'online_time', '');
-
-  document.getElementById('lb-rooms').innerHTML = (highscoresData.topRooms || []).map((r, i) =>
-    '<div class="row-item">' +
-      '<div>#' + (i + 1) + ' <b>' + esc(r.name) + '</b> <span class="muted">by ' + profileButton(r.owner_name) + '</span></div>' +
-      '<span class="habbo-pill pill-gold">Score ' + Number(r.score || 0) + ' &middot; ' + Number(r.users || 0) + '/' + Number(r.users_max || 25) + '</span>' +
-    '</div>'
-  ).join('') || '<div class="muted">No rated rooms yet.</div>';
-}
-
 async function loadEventsTab() {
   const res = await fetch('/api/events');
   if (!res.ok) return;
@@ -1667,6 +1598,192 @@ async function loadEventsTab() {
       '</div>' +
     '</div>'
   ).join('') || '<div class="muted">No scheduled events right now.</div>';
+}
+
+/* FORUM */
+const FORUM_ICONS = {
+  news: '<svg width="26" height="26" viewBox="0 0 26 26"><rect x="3" y="5" width="20" height="16" rx="2" fill="#fef3c7" stroke="#1c3144" stroke-width="2"/><rect x="6" y="8" width="8" height="5" fill="#d97706"/><rect x="16" y="8" width="4" height="2" fill="#1c3144"/><rect x="6" y="15" width="14" height="2" fill="#1c3144"/></svg>',
+  chat: '<svg width="26" height="26" viewBox="0 0 26 26"><rect x="3" y="4" width="20" height="13" rx="3" fill="#ffffff" stroke="#1c3144" stroke-width="2"/><polygon points="8,17 8,22 13,17" fill="#ffffff" stroke="#1c3144" stroke-width="2"/><rect x="7" y="9" width="3" height="3" fill="#2c78b8"/><rect x="12" y="9" width="3" height="3" fill="#2c78b8"/><rect x="17" y="9" width="3" height="3" fill="#2c78b8"/></svg>',
+  build: '<svg width="26" height="26" viewBox="0 0 26 26"><polygon points="13,3 23,8 13,13 3,8" fill="#7dd3fc" stroke="#1c3144" stroke-width="2"/><polygon points="3,8 13,13 13,23 3,18" fill="#2c78b8" stroke="#1c3144" stroke-width="2"/><polygon points="23,8 13,13 13,23 23,18" fill="#1f5c94" stroke="#1c3144" stroke-width="2"/></svg>',
+  help: '<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="#dcfce7" stroke="#1c3144" stroke-width="2"/><rect x="11" y="17" width="4" height="3" fill="#166534"/><path d="M9 10 Q9 6 13 6 Q17 6 17 10 Q17 12 13 13 L13 15" stroke="#166534" stroke-width="3" fill="none"/></svg>',
+  idea: '<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="11" r="7" fill="#fde047" stroke="#1c3144" stroke-width="2"/><rect x="10" y="17" width="6" height="5" fill="#94a3b8" stroke="#1c3144" stroke-width="2"/></svg>',
+  fun: '<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="#fbcfe8" stroke="#1c3144" stroke-width="2"/><rect x="8" y="9" width="3" height="3" fill="#1c3144"/><rect x="15" y="9" width="3" height="3" fill="#1c3144"/><path d="M8 15 Q13 20 18 15" stroke="#1c3144" stroke-width="2" fill="none"/></svg>'
+};
+
+function forumIcon(key) {
+  return '<div class="forum-icon">' + (FORUM_ICONS[key] || FORUM_ICONS.chat) + '</div>';
+}
+
+function renderForumCrumbs() {
+  const parts = ['<button type="button" onclick="loadForumBoards()">Forum Index</button>'];
+  if (forumState.category && (forumState.view === 'board' || forumState.view === 'thread')) {
+    parts.push('&rsaquo;');
+    parts.push('<button type="button" onclick="openForumBoard(' + Number(forumState.category.id) + ')">' + esc(forumState.category.name) + '</button>');
+  }
+  if (forumState.view === 'thread' && forumState.thread) {
+    parts.push('&rsaquo;');
+    parts.push('<span>' + esc(forumState.thread.title) + '</span>');
+  }
+  document.getElementById('forum-crumbs').innerHTML = parts.join(' ');
+  const canPost = !!currentUser && forumState.view === 'board' && forumState.category &&
+    (Number(forumState.category.staff_only || 0) !== 1 || isStaffUser());
+  document.getElementById('forum-new-btn').style.display = canPost ? 'inline-flex' : 'none';
+  if (!canPost) toggleNewThreadForm(false);
+}
+
+function toggleNewThreadForm(show) {
+  document.getElementById('forum-new-form').style.display = show ? 'flex' : 'none';
+  if (show) document.getElementById('forum-new-title').focus();
+}
+
+async function loadForumBoards() {
+  forumState = { view: 'boards', categoryId: 0, threadId: 0, category: null, thread: null };
+  document.getElementById('forum-head-title').textContent = 'Hotel Forum';
+  renderForumCrumbs();
+  const res = await fetch('/api/forum');
+  if (!res.ok) { document.getElementById('forum-root').innerHTML = '<div class="muted">Forum is unavailable right now.</div>'; return; }
+  const data = await res.json();
+  document.getElementById('forum-root').innerHTML = (data.categories || []).map(c =>
+    '<div class="forum-board" onclick="openForumBoard(' + Number(c.id) + ')">' +
+      forumIcon(c.icon) +
+      '<div style="min-width:0;"><b>' + esc(c.name) + '</b>' + (Number(c.staff_only) === 1 ? ' <span class="habbo-pill pill-gold">Staff posts</span>' : '') +
+        '<div class="muted">' + esc(c.description) + '</div></div>' +
+      '<div class="forum-count"><b>' + Number(c.thread_count || 0) + '</b>threads</div>' +
+      '<div class="forum-last">' + (c.last_thread_title ? 'Latest: <b>' + esc(c.last_thread_title) + '</b><br>by ' + esc(c.last_reply_by || '') : 'No threads yet') + '</div>' +
+    '</div>'
+  ).join('') || '<div class="muted">No forum boards configured.</div>';
+}
+
+async function openForumBoard(categoryId) {
+  const res = await fetch('/api/forum/threads?categoryId=' + Number(categoryId));
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { toast(data.error || 'Could not load board.', 'err'); return; }
+  forumState = { view: 'board', categoryId: Number(categoryId), threadId: 0, category: data.category, thread: null };
+  document.getElementById('forum-head-title').textContent = data.category.name;
+  renderForumCrumbs();
+  document.getElementById('forum-root').innerHTML =
+    (currentUser ? '' : '<div class="muted" style="margin-bottom:8px;">Sign in on the Home page to start threads and reply.</div>') +
+    ((data.threads || []).map(t =>
+      '<div class="forum-thread-row" onclick="openForumThread(' + Number(t.id) + ')">' +
+        '<img class="avatar-mini" style="width:40px;height:40px;" src="' + avatarUrl(t.look, 'headonly=1&size=s') + '" alt="" onerror="imgFallback(this)" />' +
+        '<div style="min-width:0;">' +
+          (t.pinned ? '<span class="habbo-pill pill-gold">Pinned</span> ' : '') +
+          (t.locked ? '<span class="habbo-pill pill-red">Locked</span> ' : '') +
+          '<b>' + esc(t.title) + '</b><div class="muted">by ' + esc(t.username) + ' &middot; ' + esc(fmtDate(t.created_at)) + '</div>' +
+        '</div>' +
+        '<div class="forum-count"><b>' + Number(t.replies_count || 0) + '</b>replies</div>' +
+        '<div class="forum-last">' + Number(t.views || 0) + ' views<br>last: ' + esc(t.last_reply_by || t.username) + '</div>' +
+      '</div>'
+    ).join('') || '<div class="muted">No threads on this board yet &mdash; start the first one!</div>');
+}
+
+function openForumThreadFromHome(threadId) {
+  forumState = { view: 'thread', categoryId: 0, threadId: Number(threadId), category: null, thread: null };
+  void showTab('forum');
+}
+
+async function openForumThread(threadId) {
+  const res = await fetch('/api/forum/thread?id=' + Number(threadId));
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { toast(data.error || 'Could not load thread.', 'err'); void loadForumBoards(); return; }
+  const t = data.thread;
+  forumState = { view: 'thread', categoryId: Number(t.category_id), threadId: Number(t.id), category: { id: t.category_id, name: t.category_name, staff_only: 0 }, thread: t };
+  document.getElementById('forum-head-title').textContent = t.title;
+  renderForumCrumbs();
+  const staff = isStaffUser();
+  const minRank = (bootstrapData && bootstrapData.hotel && bootstrapData.hotel.minStaffRank) || BOOT_CFG.minStaffRank || 5;
+  const author = (name, look, rank, userId) =>
+    '<div class="forum-post-author"><img src="' + avatarUrl(look, 'size=m&direction=2&head_direction=3') + '" alt="" onerror="imgFallback(this)" />' +
+      '<div>' + (Number(userId || 0) > 0 ? profileButton(name) : '<b>' + esc(name) + '</b>') +
+      (Number(rank || 1) >= minRank ? '<div><span class="habbo-pill pill-gold">Staff</span></div>' : '') + '</div></div>';
+  const modBar = staff
+    ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' +
+        '<button class="hbtn hbtn-light hbtn-sm" onclick="hkForumToggle(' + Number(t.id) + ', &#39;pinned&#39;)">' + (t.pinned ? 'Unpin' : 'Pin') + '</button>' +
+        '<button class="hbtn hbtn-light hbtn-sm" onclick="hkForumToggle(' + Number(t.id) + ', &#39;locked&#39;)">' + (t.locked ? 'Unlock' : 'Lock') + '</button>' +
+        '<button class="hbtn hbtn-red hbtn-sm" onclick="hkForumDeleteThread(' + Number(t.id) + ')">Delete Thread</button>' +
+      '</div>'
+    : '';
+  const op =
+    '<div class="forum-post op">' + author(t.username, t.look, t.author_rank, t.user_id) +
+      '<div class="forum-post-body"><div class="forum-post-meta"><span>' +
+        (t.pinned ? '<span class="habbo-pill pill-gold">Pinned</span> ' : '') + (t.locked ? '<span class="habbo-pill pill-red">Locked</span> ' : '') +
+        'Posted ' + esc(fmtDate(t.created_at)) + '</span><span>' + Number(t.views || 0) + ' views</span></div>' + esc(t.body) + '</div>' +
+    '</div>';
+  const replies = (data.posts || []).map(p =>
+    '<div class="forum-post">' + author(p.username, p.look, p.author_rank, p.user_id) +
+      '<div class="forum-post-body"><div class="forum-post-meta"><span>' + esc(fmtDate(p.created_at)) + '</span>' +
+        (staff ? '<button class="hbtn hbtn-red hbtn-sm" onclick="hkForumDeletePost(' + Number(p.id) + ')">Delete</button>' : '') +
+      '</div>' + esc(p.body) + '</div>' +
+    '</div>'
+  ).join('');
+  let composer;
+  if (!currentUser) composer = '<div class="muted">Sign in on the Home page to reply.</div>';
+  else if (t.locked && !staff) composer = '<div class="muted">This thread is locked by staff.</div>';
+  else composer =
+    '<div class="entity-card"><b>Post a reply</b>' +
+      '<textarea id="forum-reply-body" rows="4" maxlength="3000" placeholder="Write a friendly reply..."></textarea>' +
+      '<div><button class="hbtn hbtn-green" onclick="submitForumReply()">Post Reply</button></div>' +
+    '</div>';
+  document.getElementById('forum-root').innerHTML = modBar + op + replies + composer;
+}
+
+async function submitForumThread() {
+  if (!forumState.categoryId) return;
+  const title = document.getElementById('forum-new-title').value.trim();
+  const body = document.getElementById('forum-new-body').value.trim();
+  const res = await fetch('/api/forum/thread', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ categoryId: forumState.categoryId, title, body })
+  });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) { toast(d.error || 'Could not post thread.', 'err'); return; }
+  document.getElementById('forum-new-title').value = '';
+  document.getElementById('forum-new-body').value = '';
+  toggleNewThreadForm(false);
+  toast('Thread posted!', 'ok');
+  await openForumThread(d.id);
+  void loadBootstrap();
+}
+
+async function submitForumReply() {
+  const el = document.getElementById('forum-reply-body');
+  if (!el || !forumState.threadId) return;
+  const res = await fetch('/api/forum/reply', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ threadId: forumState.threadId, body: el.value.trim() })
+  });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) { toast(d.error || 'Could not post reply.', 'err'); return; }
+  toast('Reply posted!', 'ok');
+  await openForumThread(forumState.threadId);
+  void loadBootstrap();
+}
+
+async function hkForumToggle(id, field) {
+  const res = await fetch('/api/hk/forum/thread/toggle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, field }) });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) { toast(d.error || 'Failed', 'err'); return; }
+  if (activeTab === 'staff') void loadHousekeeping();
+  else if (forumState.threadId === id) void openForumThread(id);
+}
+
+async function hkForumDeleteThread(id) {
+  if (!confirm('Delete this thread and all replies?')) return;
+  const res = await fetch('/api/hk/forum/thread/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+  if (!res.ok) { toast('Failed to delete thread.', 'err'); return; }
+  toast('Thread deleted.', 'ok');
+  void loadBootstrap();
+  if (activeTab === 'staff') void loadHousekeeping();
+  else if (forumState.categoryId) void openForumBoard(forumState.categoryId);
+  else void loadForumBoards();
+}
+
+async function hkForumDeletePost(id) {
+  if (!confirm('Delete this reply?')) return;
+  const res = await fetch('/api/hk/forum/post/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+  if (!res.ok) { toast('Failed to delete reply.', 'err'); return; }
+  toast('Reply deleted.', 'ok');
+  if (forumState.threadId) void openForumThread(forumState.threadId);
 }
 
 function searchHabboFromHeader() {
@@ -1804,7 +1921,7 @@ async function rotateSsoTicket() {
 
 /* STAFF HOUSEKEEPING */
 function showHkSubtab(pane) {
-  ['news', 'mod', 'users', 'rares'].forEach(p => {
+  ['news', 'mod', 'users', 'forum'].forEach(p => {
     document.getElementById('hk-pane-' + p).style.display = p === pane ? 'block' : 'none';
     document.getElementById('hk-st-' + p).className = 'hbtn hbtn-sm ' + (p === pane ? 'hbtn-blue' : 'hbtn-light');
   });
@@ -1836,9 +1953,16 @@ async function loadHousekeeping() {
     '<div class="row-item"><div><span class="gold">[' + esc(l.action) + ']</span> <b>' + esc(l.target_name) + '</b><div class="muted">' + esc(l.detail) + '</div></div><span class="muted">' + esc(l.staff_name) + '</span></div>'
   ).join('') || '<div class="muted">No audit logs yet.</div>';
 
-  document.getElementById('hk-rares-list').innerHTML = (hkData.rares || []).map(r =>
-    '<div class="row-item"><span><b>' + esc(r.name) + '</b> (' + Number(r.credits_value || 0) + 'c)</span><button class="hbtn hbtn-red hbtn-sm" onclick="hkDeleteRare(' + Number(r.id) + ')">Remove</button></div>'
-  ).join('') || '<div class="muted">No rares.</div>';
+  document.getElementById('hk-forum-list').innerHTML = (hkData.forumThreads || []).map(t =>
+    '<div class="row-item"><div style="min-width:0;"><b>' + esc(t.title) + '</b>' +
+      '<div class="muted">' + esc(t.category_name) + ' &middot; ' + esc(t.username) + ' &middot; ' + Number(t.replies_count || 0) + ' replies' +
+      (t.pinned ? ' &middot; <span class="gold">Pinned</span>' : '') + (t.locked ? ' &middot; <span style="color:#b91c1c;font-weight:700;">Locked</span>' : '') + '</div></div>' +
+      '<span style="display:flex;gap:4px;flex-shrink:0;">' +
+        '<button class="hbtn hbtn-light hbtn-sm" onclick="hkForumToggle(' + Number(t.id) + ', &#39;pinned&#39;)">' + (t.pinned ? 'Unpin' : 'Pin') + '</button>' +
+        '<button class="hbtn hbtn-light hbtn-sm" onclick="hkForumToggle(' + Number(t.id) + ', &#39;locked&#39;)">' + (t.locked ? 'Unlock' : 'Lock') + '</button>' +
+        '<button class="hbtn hbtn-red hbtn-sm" onclick="hkForumDeleteThread(' + Number(t.id) + ')">Delete</button>' +
+      '</span></div>'
+  ).join('') || '<div class="muted">No forum threads.</div>';
 
   document.getElementById('hk-vouchers-list').innerHTML = (hkData.vouchers || []).map(v =>
     '<div class="row-item"><span><b>' + esc(v.code) + '</b> (' + Number(v.uses_count || 0) + '/' + Number(v.max_uses || 0) + ')</span><button class="hbtn hbtn-red hbtn-sm" onclick="hkDeleteVoucher(' + Number(v.id) + ')">Delete</button></div>'
@@ -1979,34 +2103,6 @@ async function hkGiveBadge() {
   const d = await res.json().catch(() => ({}));
   toast(res.ok ? ('Badge ' + code + ' given!') : (d.error || 'Failed'), res.ok ? 'ok' : 'err');
   if (res.ok) document.getElementById('hk-badge-code').value = '';
-}
-
-async function hkCreateRare() {
-  const name = document.getElementById('hk-rare-name').value.trim();
-  if (!name) return;
-  const res = await fetch('/api/hk/rare', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      name,
-      category: document.getElementById('hk-rare-cat').value,
-      trend: document.getElementById('hk-rare-trend').value,
-      credits_value: Number(document.getElementById('hk-rare-credits').value || 0),
-      diamonds_value: Number(document.getElementById('hk-rare-diamonds').value || 0),
-      item_name: document.getElementById('hk-rare-item').value.trim(),
-      circulation_count: Number(document.getElementById('hk-rare-circ').value || 0)
-    })
-  });
-  const d = await res.json().catch(() => ({}));
-  toast(res.ok ? 'Rare value saved!' : (d.error || 'Failed'), res.ok ? 'ok' : 'err');
-  if (res.ok) {
-    document.getElementById('hk-rare-name').value = '';
-    await Promise.all([loadBootstrap(), loadHousekeeping()]);
-  }
-}
-
-async function hkDeleteRare(id) {
-  await fetch('/api/hk/rare/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
-  await Promise.all([loadBootstrap(), loadHousekeeping()]);
 }
 
 async function hkCreateVoucher() {

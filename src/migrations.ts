@@ -23,19 +23,6 @@ const STATEMENTS: string[] = [
     INDEX idx_cms_news_comments_news (news_id)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
-  `CREATE TABLE IF NOT EXISTS cms_rare_values (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(96) NOT NULL,
-    category VARCHAR(32) NOT NULL DEFAULT 'Rares',
-    item_name VARCHAR(64) NOT NULL DEFAULT '',
-    credits_value INT NOT NULL DEFAULT 0,
-    diamonds_value INT NOT NULL DEFAULT 0,
-    trend VARCHAR(16) NOT NULL DEFAULT 'stable',
-    circulation_count INT NOT NULL DEFAULT 0,
-    image_url VARCHAR(255) NOT NULL DEFAULT '',
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
-
   `CREATE TABLE IF NOT EXISTS cms_events (
     id INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(120) NOT NULL,
@@ -77,6 +64,44 @@ const STATEMENTS: string[] = [
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
+  `CREATE TABLE IF NOT EXISTS cms_forum_categories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(64) NOT NULL,
+    description VARCHAR(255) NOT NULL DEFAULT '',
+    icon VARCHAR(16) NOT NULL DEFAULT 'chat',
+    staff_only TINYINT(1) NOT NULL DEFAULT 0,
+    sort_order INT NOT NULL DEFAULT 0
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+  `CREATE TABLE IF NOT EXISTS cms_forum_threads (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    category_id INT NOT NULL,
+    user_id INT NOT NULL,
+    username VARCHAR(32) NOT NULL,
+    look VARCHAR(255) NOT NULL DEFAULT '',
+    title VARCHAR(120) NOT NULL,
+    body TEXT NOT NULL,
+    pinned TINYINT(1) NOT NULL DEFAULT 0,
+    locked TINYINT(1) NOT NULL DEFAULT 0,
+    replies_count INT NOT NULL DEFAULT 0,
+    views INT NOT NULL DEFAULT 0,
+    last_reply_by VARCHAR(32) NOT NULL DEFAULT '',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_reply_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_cms_forum_threads_cat (category_id, pinned, last_reply_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+  `CREATE TABLE IF NOT EXISTS cms_forum_posts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    thread_id INT NOT NULL,
+    user_id INT NOT NULL,
+    username VARCHAR(32) NOT NULL,
+    look VARCHAR(255) NOT NULL DEFAULT '',
+    body TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_cms_forum_posts_thread (thread_id)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
   `CREATE TABLE IF NOT EXISTS cms_audit_logs (
     id INT AUTO_INCREMENT PRIMARY KEY,
     staff_id INT NOT NULL,
@@ -96,31 +121,18 @@ const STATEMENTS: string[] = [
    FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM cms_news LIMIT 1)`,
 
   `INSERT INTO cms_news (title, short_story, full_story, author, banner_color)
-   SELECT 'Rare Values Tracker & Welcome Voucher Live!',
-          'Track Super Rares, LTDs, and redeem code WELCOME2026 in Account or Rare Values.',
-          'The official Rare Values guide tracks Credits, Diamonds, and market trends across the hotel. New citizens can also redeem starter voucher code WELCOME2026 right now for bonus Credits, Duckets, and Diamonds!',
+   SELECT 'The Hotel Forum is open & Welcome Voucher live!',
+          'Join the discussion on the new Forum and redeem code WELCOME2026 in Account.',
+          'Head to Community -> Forum to share room builds, ask for help, and suggest new features. New Habbos can also redeem starter voucher code WELCOME2026 from the Account page for bonus Credits, Duckets, and Diamonds!',
           'Admin', '#d97706'
    FROM DUAL WHERE (SELECT COUNT(*) FROM cms_news) < 2`,
 
   `INSERT INTO cms_news (title, short_story, full_story, author, banner_color)
    SELECT 'Weekend Events: Falling Furni, Fridge Game & Room of the Week!',
           'Win rare trophies, Diamonds, and exclusive event badges hosted daily by Hotel Staff.',
-          'Check the Events & Rules tab for the latest room hosts, start times, and prizes. Follow The Habbo Way, invite your friends, and enter your best build for Room of the Week!',
+          'Check the Events page for the latest room hosts, start times, and prizes. Follow The Habbo Way, invite your friends, and enter your best build for Room of the Week!',
           'Admin', '#008c45'
    FROM DUAL WHERE (SELECT COUNT(*) FROM cms_news) < 3`,
-
-  `INSERT INTO cms_rare_values (name, category, item_name, credits_value, diamonds_value, trend, circulation_count)
-   SELECT * FROM (
-     SELECT 'Red Throne', 'Super Rares', 'throne', 4500, 150, 'up', 12 UNION ALL
-     SELECT 'Holo-Boy', 'Super Rares', 'rare_hologram', 2800, 90, 'up', 18 UNION ALL
-     SELECT 'Dino Egg', 'Rares', 'rare_dinoegg', 650, 20, 'stable', 44 UNION ALL
-     SELECT 'Fire Dragon Lamp', 'Rares', 'rare_dragonlamp*1', 420, 15, 'up', 62 UNION ALL
-     SELECT 'Petal Patch', 'Furni', 'rare_daffodil_rug', 180, 5, 'stable', 140 UNION ALL
-     SELECT 'Silver Elephant', 'LTDs', 'rare_elephant_statue', 1900, 65, 'up', 25 UNION ALL
-     SELECT 'Green Parasol', 'Rares', 'rare_parasol*2', 310, 10, 'down', 75 UNION ALL
-     SELECT 'Gold Typewriter', 'Rares', 'typewriter', 520, 18, 'stable', 39
-   ) AS seed_rares
-   WHERE NOT EXISTS (SELECT 1 FROM cms_rare_values LIMIT 1)`,
 
   `INSERT INTO cms_events (title, description, host_name, room_name, starts_at, prize_text, badge_code)
    SELECT * FROM (
@@ -130,6 +142,33 @@ const STATEMENTS: string[] = [
      SELECT 'Habbo Trivia Night', 'Test your retro furniture and Habbo history knowledge.', 'Staff', 'Theatredome', 'Sat 20:00 UTC', '200 Credits + Duckets', 'TRV01'
    ) AS seed_events
    WHERE NOT EXISTS (SELECT 1 FROM cms_events LIMIT 1)`,
+
+  `INSERT INTO cms_forum_categories (name, description, icon, staff_only, sort_order)
+   SELECT * FROM (
+     SELECT 'Hotel Announcements' AS name, 'Official news and updates from the Hotel Staff team.' AS description, 'news' AS icon, 1 AS staff_only, 1 AS sort_order UNION ALL
+     SELECT 'General Discussion', 'Chat about anything Habbo — meet new friends and hang out.', 'chat', 0, 2 UNION ALL
+     SELECT 'Room Building & Showcases', 'Show off your builds, share tips and find inspiration.', 'build', 0, 3 UNION ALL
+     SELECT 'Help & Support', 'Stuck? Ask the community and staff for a hand.', 'help', 0, 4 UNION ALL
+     SELECT 'Suggestions & Feedback', 'Ideas for new furni, events and features.', 'idea', 0, 5 UNION ALL
+     SELECT 'Off Topic', 'Music, games, school, life — anything goes (within The Habbo Way).', 'fun', 0, 6
+   ) AS seed_forum_categories
+   WHERE NOT EXISTS (SELECT 1 FROM cms_forum_categories LIMIT 1)`,
+
+  `INSERT INTO cms_forum_threads (category_id, user_id, username, title, body, pinned, locked, last_reply_by)
+   SELECT c.id, 0, 'Hotel Staff', 'Welcome to the Hotel Forum — read first!',
+          'Welcome to the official forum! Please keep posts friendly and follow The Habbo Way. No scamming, no sharing passwords, and no spam. Staff may pin, lock or remove threads that break the rules. Have fun!',
+          1, 1, 'Hotel Staff'
+   FROM cms_forum_categories c
+   WHERE c.name = 'Hotel Announcements' AND NOT EXISTS (SELECT 1 FROM cms_forum_threads LIMIT 1)
+   LIMIT 1`,
+
+  `INSERT INTO cms_forum_threads (category_id, user_id, username, title, body, last_reply_by)
+   SELECT c.id, 0, 'Hotel Staff', 'Introduce yourself!',
+          'New to the hotel? Say hi, tell us your favourite room and what you love building.',
+          'Hotel Staff'
+   FROM cms_forum_categories c
+   WHERE c.name = 'General Discussion' AND (SELECT COUNT(*) FROM cms_forum_threads) < 2
+   LIMIT 1`,
 
   `INSERT IGNORE INTO cms_vouchers (code, credits, duckets, diamonds, badge_code, max_uses, created_by)
    VALUES ('WELCOME2026', 500, 250, 10, 'HBB01', 1000, 'System')`,

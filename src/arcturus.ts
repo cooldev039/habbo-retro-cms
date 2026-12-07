@@ -232,14 +232,9 @@ export async function getBootstrapData(user: ArcturusUser | null) {
     onlineUsers,
     popularRooms,
     news,
-    trendingRares,
     upcomingEvents,
     staff,
-    userCountRows,
-    roomCountRows,
-    groupCountRows,
-    rareCountRows,
-    photoCountRows,
+    recentThreads,
   ] = await Promise.all([
     queryRowsSafe<RowDataPacket>(
       `SELECT id, username, motto, look, \`rank\`
@@ -262,9 +257,6 @@ export async function getBootstrapData(user: ArcturusUser | null) {
        ORDER BY n.id DESC LIMIT 15`
     ),
     queryRowsSafe<RowDataPacket>(
-      'SELECT * FROM cms_rare_values ORDER BY credits_value DESC, id ASC LIMIT 6'
-    ),
-    queryRowsSafe<RowDataPacket>(
       'SELECT * FROM cms_events ORDER BY id ASC LIMIT 4'
     ),
     queryRowsSafe<RowDataPacket>(
@@ -277,11 +269,7 @@ export async function getBootstrapData(user: ArcturusUser | null) {
        ORDER BY u.\`rank\` DESC, u.id ASC`,
       [config.minStaffRank]
     ),
-    queryRowsSafe<RowDataPacket>('SELECT COUNT(*) AS c FROM users'),
-    queryRowsSafe<RowDataPacket>('SELECT COUNT(*) AS c FROM rooms'),
-    queryRowsSafe<RowDataPacket>('SELECT COUNT(*) AS c FROM guilds'),
-    queryRowsSafe<RowDataPacket>('SELECT COUNT(*) AS c FROM cms_rare_values'),
-    queryRowsSafe<RowDataPacket>('SELECT COUNT(*) AS c FROM camera_web'),
+    getRecentForumThreads(6),
   ]);
 
   let currencies = { duckets: 0, diamonds: 0 };
@@ -354,7 +342,6 @@ export async function getBootstrapData(user: ArcturusUser | null) {
       clientUrl: config.clientUrl,
       avatarImagerUrl: config.avatarImagerUrl,
       badgeImageUrl: config.badgeImageUrl,
-      furniIconUrl: config.furniIconUrl,
       minStaffRank: config.minStaffRank,
       daily: config.daily,
     },
@@ -383,20 +370,13 @@ export async function getBootstrapData(user: ArcturusUser | null) {
       isStaffPicked: String(r.is_staff_picked ?? '0') === '1',
     })),
     news,
-    trendingRares,
     upcomingEvents,
+    recentThreads,
     staff: staff.map((s) => ({ ...s, online: String(s.online) === '1' })),
     badges,
     friends,
     myRooms,
     myGroups,
-    stats: {
-      totalUsers: Number(userCountRows[0]?.c ?? 0),
-      totalRooms: Number(roomCountRows[0]?.c ?? 0),
-      totalGroups: Number(groupCountRows[0]?.c ?? 0),
-      totalRares: Number(rareCountRows[0]?.c ?? 0),
-      totalPhotos: Number(photoCountRows[0]?.c ?? 0),
-    },
   };
 }
 
@@ -452,48 +432,6 @@ export async function getCommunityData() {
     photos,
     recentHabbos: recentHabbos.map((h) => ({ ...h, online: String(h.online) === '1' })),
   };
-}
-
-export async function getHighscoresData() {
-  const [credits, duckets, diamonds, respects, achievements, onlineTime, topRooms] = await Promise.all([
-    queryRowsSafe<RowDataPacket>('SELECT username, look, credits FROM users ORDER BY credits DESC LIMIT 10'),
-    queryRowsSafe<RowDataPacket>(
-      `SELECT u.username, u.look, uc.amount AS duckets
-       FROM users_currency uc JOIN users u ON u.id = uc.user_id
-       WHERE uc.type = ? ORDER BY uc.amount DESC LIMIT 10`,
-      [config.currencies.ducketsType]
-    ),
-    queryRowsSafe<RowDataPacket>(
-      `SELECT u.username, u.look, uc.amount AS diamonds
-       FROM users_currency uc JOIN users u ON u.id = uc.user_id
-       WHERE uc.type = ? ORDER BY uc.amount DESC LIMIT 10`,
-      [config.currencies.diamondsType]
-    ),
-    queryRowsSafe<RowDataPacket>(
-      `SELECT u.username, u.look, s.respects_received
-       FROM users_settings s JOIN users u ON u.id = s.user_id
-       ORDER BY s.respects_received DESC LIMIT 10`
-    ),
-    queryRowsSafe<RowDataPacket>(
-      `SELECT u.username, u.look, s.achievement_score
-       FROM users_settings s JOIN users u ON u.id = s.user_id
-       ORDER BY s.achievement_score DESC LIMIT 10`
-    ),
-    queryRowsSafe<RowDataPacket>(
-      `SELECT u.username, u.look, s.online_time
-       FROM users_settings s JOIN users u ON u.id = s.user_id
-       ORDER BY s.online_time DESC LIMIT 10`
-    ),
-    queryRowsSafe<RowDataPacket>(
-      `SELECT r.id, r.name, r.description, r.users, r.users_max, r.score,
-              COALESCE(NULLIF(r.owner_name, ''), u.username, 'Unknown') AS owner_name
-       FROM rooms r LEFT JOIN users u ON u.id = r.owner_id
-       WHERE r.state != 'invisible'
-       ORDER BY r.score DESC, r.users DESC LIMIT 10`
-    ),
-  ]);
-
-  return { credits, duckets, diamonds, respects, achievements, onlineTime, topRooms };
 }
 
 export async function getPublicProfile(username: string) {
@@ -729,7 +667,7 @@ export async function logStaffAudit(
 }
 
 export async function getHkOverview() {
-  const [users, news, rares, events, vouchers, bans, roomCountRows, photoCountRows, auditLogs] =
+  const [users, news, forumThreads, events, vouchers, bans, roomCountRows, photoCountRows, auditLogs] =
     await Promise.all([
       queryRowsSafe<RowDataPacket>(
         `SELECT u.id, u.username, u.motto, u.credits, u.\`rank\`,
@@ -743,7 +681,12 @@ export async function getHkOverview() {
         [config.currencies.ducketsType, config.currencies.diamondsType]
       ),
       queryRowsSafe<RowDataPacket>('SELECT id, title, author, banner_color, created_at FROM cms_news ORDER BY id DESC'),
-      queryRowsSafe<RowDataPacket>('SELECT * FROM cms_rare_values ORDER BY credits_value DESC, id ASC'),
+      queryRowsSafe<RowDataPacket>(
+        `SELECT t.id, t.title, t.username, t.pinned, t.locked, t.replies_count, t.created_at,
+                COALESCE(c.name, 'Forum') AS category_name
+         FROM cms_forum_threads t LEFT JOIN cms_forum_categories c ON c.id = t.category_id
+         ORDER BY t.id DESC LIMIT 60`
+      ),
       queryRowsSafe<RowDataPacket>('SELECT * FROM cms_events ORDER BY id ASC'),
       queryRowsSafe<RowDataPacket>('SELECT * FROM cms_vouchers ORDER BY id DESC'),
       queryRowsSafe<RowDataPacket>(
@@ -772,7 +715,7 @@ export async function getHkOverview() {
     },
     users: formattedUsers,
     news,
-    rares,
+    forumThreads: forumThreads.map((t) => ({ ...t, pinned: Number(t.pinned) === 1, locked: Number(t.locked) === 1 })),
     events,
     vouchers,
     bans,
@@ -876,4 +819,150 @@ export async function hkBanUser(
   void rconDisconnect(target.id);
   await logStaffAudit(admin, 'BAN', target.username, cleanReason);
   return target.username;
+}
+
+// ---------------------------------------------------------------------------
+// Forum
+// ---------------------------------------------------------------------------
+
+function mapThread(t: RowDataPacket) {
+  return { ...t, pinned: Number(t.pinned) === 1, locked: Number(t.locked) === 1 };
+}
+
+export async function getRecentForumThreads(limit: number) {
+  const rows = await queryRowsSafe<RowDataPacket>(
+    `SELECT t.id, t.category_id, t.username, t.look, t.title, t.replies_count, t.views,
+            t.pinned, t.locked, t.created_at, t.last_reply_at, t.last_reply_by,
+            COALESCE(c.name, 'Forum') AS category_name
+     FROM cms_forum_threads t LEFT JOIN cms_forum_categories c ON c.id = t.category_id
+     ORDER BY t.last_reply_at DESC, t.id DESC LIMIT ${Math.max(1, Math.min(50, Math.trunc(limit)))}`
+  );
+  return rows.map(mapThread);
+}
+
+export async function getForumCategories() {
+  return queryRowsSafe<RowDataPacket>(
+    `SELECT c.id, c.name, c.description, c.icon, c.staff_only, c.sort_order,
+            (SELECT COUNT(*) FROM cms_forum_threads t WHERE t.category_id = c.id) AS thread_count,
+            (SELECT COALESCE(SUM(t.replies_count), 0) FROM cms_forum_threads t WHERE t.category_id = c.id) AS reply_count,
+            (SELECT t.title FROM cms_forum_threads t WHERE t.category_id = c.id ORDER BY t.last_reply_at DESC, t.id DESC LIMIT 1) AS last_thread_title,
+            (SELECT t.id FROM cms_forum_threads t WHERE t.category_id = c.id ORDER BY t.last_reply_at DESC, t.id DESC LIMIT 1) AS last_thread_id,
+            (SELECT t.last_reply_by FROM cms_forum_threads t WHERE t.category_id = c.id ORDER BY t.last_reply_at DESC, t.id DESC LIMIT 1) AS last_reply_by
+     FROM cms_forum_categories c
+     ORDER BY c.sort_order ASC, c.id ASC`
+  );
+}
+
+export async function getForumThreads(categoryId: number) {
+  const cats = await queryRowsSafe<RowDataPacket>(
+    'SELECT id, name, description, icon, staff_only FROM cms_forum_categories WHERE id = ? LIMIT 1',
+    [categoryId]
+  );
+  if (!cats[0]) throw new AppError(404, 'Forum board not found.');
+  const threads = await queryRowsSafe<RowDataPacket>(
+    `SELECT id, category_id, user_id, username, look, title, replies_count, views, pinned, locked,
+            created_at, last_reply_at, last_reply_by
+     FROM cms_forum_threads WHERE category_id = ?
+     ORDER BY pinned DESC, last_reply_at DESC, id DESC LIMIT 100`,
+    [categoryId]
+  );
+  return { category: cats[0], threads: threads.map(mapThread) };
+}
+
+export async function getForumThread(threadId: number) {
+  const rows = await queryRowsSafe<RowDataPacket>(
+    `SELECT t.*, COALESCE(c.name, 'Forum') AS category_name, COALESCE(u.\`rank\`, 1) AS author_rank
+     FROM cms_forum_threads t
+     LEFT JOIN cms_forum_categories c ON c.id = t.category_id
+     LEFT JOIN users u ON u.id = t.user_id
+     WHERE t.id = ? LIMIT 1`,
+    [threadId]
+  );
+  if (!rows[0]) throw new AppError(404, 'Thread not found.');
+  await pool.execute('UPDATE cms_forum_threads SET views = views + 1 WHERE id = ?', [threadId]).catch(() => {});
+  const posts = await queryRowsSafe<RowDataPacket>(
+    `SELECT p.id, p.thread_id, p.user_id, p.username, p.look, p.body, p.created_at,
+            COALESCE(u.\`rank\`, 1) AS author_rank
+     FROM cms_forum_posts p LEFT JOIN users u ON u.id = p.user_id
+     WHERE p.thread_id = ? ORDER BY p.id ASC LIMIT 300`,
+    [threadId]
+  );
+  return { thread: mapThread(rows[0]), posts };
+}
+
+export async function createForumThread(user: ArcturusUser, categoryId: number, rawTitle: string, rawBody: string) {
+  const title = rawTitle.trim().slice(0, 120);
+  const body = rawBody.trim().slice(0, 5000);
+  if (title.length < 3) throw new AppError(400, 'Thread title must be at least 3 characters.');
+  if (body.length < 5) throw new AppError(400, 'Thread message must be at least 5 characters.');
+  const cats = await queryRowsSafe<RowDataPacket>(
+    'SELECT id, staff_only FROM cms_forum_categories WHERE id = ? LIMIT 1',
+    [categoryId]
+  );
+  if (!cats[0]) throw new AppError(404, 'Forum board not found.');
+  if (Number(cats[0].staff_only) === 1 && user.rank < config.minStaffRank) {
+    throw new AppError(403, 'Only Hotel Staff can start threads on this board.');
+  }
+  const [ins] = await pool.execute<ResultSetHeader>(
+    `INSERT INTO cms_forum_threads (category_id, user_id, username, look, title, body, last_reply_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [categoryId, user.id, user.username, user.look, title, body, user.username]
+  );
+  return Number(ins.insertId);
+}
+
+export async function addForumReply(user: ArcturusUser, threadId: number, rawBody: string) {
+  const body = rawBody.trim().slice(0, 3000);
+  if (body.length < 2) throw new AppError(400, 'Reply must be at least 2 characters.');
+  const rows = await queryRowsSafe<RowDataPacket>('SELECT id, locked FROM cms_forum_threads WHERE id = ? LIMIT 1', [
+    threadId,
+  ]);
+  if (!rows[0]) throw new AppError(404, 'Thread not found.');
+  if (Number(rows[0].locked) === 1 && user.rank < config.minStaffRank) {
+    throw new AppError(403, 'This thread is locked.');
+  }
+  await withTransaction(async (conn) => {
+    await conn.execute(
+      'INSERT INTO cms_forum_posts (thread_id, user_id, username, look, body) VALUES (?, ?, ?, ?, ?)',
+      [threadId, user.id, user.username, user.look, body]
+    );
+    await conn.execute(
+      `UPDATE cms_forum_threads
+       SET replies_count = replies_count + 1, last_reply_at = CURRENT_TIMESTAMP, last_reply_by = ?
+       WHERE id = ?`,
+      [user.username, threadId]
+    );
+  });
+}
+
+export async function hkToggleForumThread(threadId: number, field: 'pinned' | 'locked'): Promise<boolean> {
+  const col = field === 'pinned' ? 'pinned' : 'locked';
+  const rows = await queryRowsSafe<RowDataPacket>(`SELECT ${col} AS v FROM cms_forum_threads WHERE id = ? LIMIT 1`, [
+    threadId,
+  ]);
+  if (!rows[0]) throw new AppError(404, 'Thread not found.');
+  const next = Number(rows[0].v) === 1 ? 0 : 1;
+  await pool.execute(`UPDATE cms_forum_threads SET ${col} = ? WHERE id = ?`, [next, threadId]);
+  return next === 1;
+}
+
+export async function hkDeleteForumThread(threadId: number): Promise<void> {
+  await withTransaction(async (conn) => {
+    await conn.execute('DELETE FROM cms_forum_posts WHERE thread_id = ?', [threadId]);
+    await conn.execute('DELETE FROM cms_forum_threads WHERE id = ?', [threadId]);
+  });
+}
+
+export async function hkDeleteForumPost(postId: number): Promise<void> {
+  const rows = await queryRowsSafe<RowDataPacket>('SELECT thread_id FROM cms_forum_posts WHERE id = ? LIMIT 1', [
+    postId,
+  ]);
+  if (!rows[0]) throw new AppError(404, 'Post not found.');
+  await withTransaction(async (conn) => {
+    await conn.execute('DELETE FROM cms_forum_posts WHERE id = ?', [postId]);
+    await conn.execute(
+      'UPDATE cms_forum_threads SET replies_count = GREATEST(replies_count - 1, 0) WHERE id = ?',
+      [Number(rows[0].thread_id)]
+    );
+  });
 }

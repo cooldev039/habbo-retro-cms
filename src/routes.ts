@@ -1,13 +1,20 @@
 import type http from 'node:http';
 import type { RowDataPacket } from 'mysql2';
 import {
+  addForumReply,
   addNewsComment,
+  createForumThread,
+  getForumCategories,
+  getForumThread,
+  getForumThreads,
+  hkDeleteForumPost,
+  hkDeleteForumThread,
+  hkToggleForumThread,
   AppError,
   type ArcturusUser,
   claimDailyReward,
   getBootstrapData,
   getCommunityData,
-  getHighscoresData,
   getHkOverview,
   getNewsComments,
   getPublicProfile,
@@ -114,16 +121,28 @@ export async function handleRequest(req: http.IncomingMessage, res: http.ServerR
       return;
     }
 
-    if (req.method === 'GET' && path === '/api/highscores') {
-      sendJson(res, 200, await getHighscoresData());
+    if (req.method === 'GET' && path === '/api/forum') {
+      sendJson(res, 200, { categories: await getForumCategories() });
       return;
     }
 
-    if (req.method === 'GET' && path === '/api/rares') {
-      const rares = await queryRowsSafe<RowDataPacket>(
-        'SELECT * FROM cms_rare_values ORDER BY credits_value DESC, id ASC'
-      );
-      sendJson(res, 200, { rares });
+    if (req.method === 'GET' && path === '/api/forum/threads') {
+      const categoryId = Math.trunc(Number(url.searchParams.get('categoryId') ?? 0));
+      if (!Number.isFinite(categoryId) || categoryId <= 0) {
+        sendJson(res, 400, { error: 'Invalid categoryId parameter.' });
+        return;
+      }
+      sendJson(res, 200, await getForumThreads(categoryId));
+      return;
+    }
+
+    if (req.method === 'GET' && path === '/api/forum/thread') {
+      const threadId = Math.trunc(Number(url.searchParams.get('id') ?? 0));
+      if (!Number.isFinite(threadId) || threadId <= 0) {
+        sendJson(res, 400, { error: 'Invalid thread id parameter.' });
+        return;
+      }
+      sendJson(res, 200, await getForumThread(threadId));
       return;
     }
 
@@ -324,6 +343,48 @@ export async function handleRequest(req: http.IncomingMessage, res: http.ServerR
       return;
     }
 
+    if (req.method === 'POST' && path === '/api/forum/thread') {
+      if (!checkRateLimit('forum', req, 6, 60_000)) {
+        sendJson(res, 429, { error: 'You are posting too fast — please wait a minute.' });
+        return;
+      }
+      const user = await resolveSessionUser(req);
+      if (!user) {
+        sendJson(res, 401, { error: 'Sign in to start a thread.' });
+        return;
+      }
+      const b = await readJsonBodySafe(req, 32768);
+      const categoryId = Math.trunc(Number(b.categoryId ?? 0));
+      if (!Number.isFinite(categoryId) || categoryId <= 0) {
+        sendJson(res, 400, { error: 'Invalid forum board.' });
+        return;
+      }
+      const id = await createForumThread(user, categoryId, String(b.title ?? ''), String(b.body ?? ''));
+      sendJson(res, 200, { ok: true, id });
+      return;
+    }
+
+    if (req.method === 'POST' && path === '/api/forum/reply') {
+      if (!checkRateLimit('forum', req, 12, 60_000)) {
+        sendJson(res, 429, { error: 'You are posting too fast — please wait a minute.' });
+        return;
+      }
+      const user = await resolveSessionUser(req);
+      if (!user) {
+        sendJson(res, 401, { error: 'Sign in to reply.' });
+        return;
+      }
+      const b = await readJsonBodySafe(req, 16384);
+      const threadId = Math.trunc(Number(b.threadId ?? 0));
+      if (!Number.isFinite(threadId) || threadId <= 0) {
+        sendJson(res, 400, { error: 'Invalid thread.' });
+        return;
+      }
+      await addForumReply(user, threadId, String(b.body ?? ''));
+      sendJson(res, 200, { ok: true });
+      return;
+    }
+
     // Staff Housekeeping API
     if (path.startsWith('/api/hk/')) {
       const admin = await resolveSessionUser(req);
@@ -447,55 +508,42 @@ export async function handleRequest(req: http.IncomingMessage, res: http.ServerR
         return;
       }
 
-      if (req.method === 'POST' && path === '/api/hk/rare') {
-        const b = await readJsonBodySafe(req, 32768);
-        const name = String(b.name ?? '').trim().slice(0, 96);
-        const category = ['Super Rares', 'Rares', 'LTDs', 'Clothing', 'Furni'].includes(String(b.category ?? ''))
-          ? String(b.category)
-          : 'Rares';
-        const itemName = String(b.item_name ?? '').trim().slice(0, 64);
-        const creditsVal = Math.max(0, Math.min(100_000_000, Math.trunc(Number(b.credits_value ?? 0) || 0)));
-        const diamondsVal = Math.max(0, Math.min(10_000_000, Math.trunc(Number(b.diamonds_value ?? 0) || 0)));
-        const trend = ['up', 'down', 'stable'].includes(String(b.trend ?? '')) ? String(b.trend) : 'stable';
-        const circ = Math.max(0, Math.min(1_000_000, Math.trunc(Number(b.circulation_count ?? 0) || 0)));
-        const rawImg = String(b.image_url ?? '').trim().slice(0, 255);
-        const imageUrl = rawImg && isSafeImageUrl(rawImg) ? rawImg : '';
-        if (!name) {
-          sendJson(res, 400, { error: 'Rare item name is required.' });
+      if (req.method === 'POST' && path === '/api/hk/forum/thread/toggle') {
+        const b = await readJsonBodySafe(req, 8192);
+        const id = Math.trunc(Number(b.id));
+        const field = b.field === 'locked' ? 'locked' : b.field === 'pinned' ? 'pinned' : null;
+        if (!Number.isFinite(id) || id <= 0 || !field) {
+          sendJson(res, 400, { error: 'Invalid thread ID or field.' });
           return;
         }
+        const value = await hkToggleForumThread(id, field);
+        await logStaffAudit(admin, field === 'pinned' ? 'FORUM_PIN' : 'FORUM_LOCK', `Thread #${id}`, value ? 'on' : 'off');
+        sendJson(res, 200, { ok: true, value });
+        return;
+      }
 
-        const existingId = Math.trunc(Number(b.id ?? 0));
-        if (Number.isFinite(existingId) && existingId > 0) {
-          await pool.execute(
-            `UPDATE cms_rare_values
-             SET name = ?, category = ?, item_name = ?, credits_value = ?, diamonds_value = ?,
-                 trend = ?, circulation_count = ?, image_url = ?
-             WHERE id = ?`,
-            [name, category, itemName, creditsVal, diamondsVal, trend, circ, imageUrl, existingId]
-          );
-          await logStaffAudit(admin, 'UPDATE_RARE', name, `${creditsVal}c / ${diamondsVal}d (${trend})`);
-        } else {
-          await pool.execute(
-            `INSERT INTO cms_rare_values (name, category, item_name, credits_value, diamonds_value, trend, circulation_count, image_url)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-            [name, category, itemName, creditsVal, diamondsVal, trend, circ, imageUrl]
-          );
-          await logStaffAudit(admin, 'CREATE_RARE', name, `${creditsVal}c / ${diamondsVal}d (${trend})`);
+      if (req.method === 'POST' && path === '/api/hk/forum/thread/delete') {
+        const b = await readJsonBodySafe(req, 8192);
+        const id = Math.trunc(Number(b.id));
+        if (!Number.isFinite(id) || id <= 0) {
+          sendJson(res, 400, { error: 'Invalid thread ID.' });
+          return;
         }
+        await hkDeleteForumThread(id);
+        await logStaffAudit(admin, 'FORUM_DELETE_THREAD', `Thread #${id}`, 'Deleted thread and replies');
         sendJson(res, 200, { ok: true });
         return;
       }
 
-      if (req.method === 'POST' && path === '/api/hk/rare/delete') {
+      if (req.method === 'POST' && path === '/api/hk/forum/post/delete') {
         const b = await readJsonBodySafe(req, 8192);
         const id = Math.trunc(Number(b.id));
         if (!Number.isFinite(id) || id <= 0) {
-          sendJson(res, 400, { error: 'Invalid rare ID.' });
+          sendJson(res, 400, { error: 'Invalid post ID.' });
           return;
         }
-        await pool.execute('DELETE FROM cms_rare_values WHERE id = ?', [id]);
-        await logStaffAudit(admin, 'DELETE_RARE', `Rare #${id}`, 'Removed rare value');
+        await hkDeleteForumPost(id);
+        await logStaffAudit(admin, 'FORUM_DELETE_POST', `Post #${id}`, 'Deleted reply');
         sendJson(res, 200, { ok: true });
         return;
       }

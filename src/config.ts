@@ -26,7 +26,6 @@ export const config = {
   clientUrl: strEnv('CLIENT_URL', 'http://127.0.0.1:1080').replace(/\/+$/, ''),
   avatarImagerUrl: strEnv('AVATAR_IMAGER_URL', 'https://www.habbo.com/habbo-imaging/avatarimage').replace(/\/+$/, ''),
   badgeImageUrl: strEnv('BADGE_IMAGE_URL', 'http://127.0.0.1:8081/c_images/album1584').replace(/\/+$/, ''),
-  furniIconUrl: strEnv('FURNI_ICON_URL', 'http://127.0.0.1:8081/dcr/hof_furni/icons').replace(/\/+$/, ''),
   db: {
     host: strEnv('DB_HOST', '127.0.0.1'),
     port: intEnv('DB_PORT', 3306, 1, 65535),
